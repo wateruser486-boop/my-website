@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trading Sim</title>
+<meta name="description" content="Trading Sim - Trade virtual stocks, complete quests, earn rewards and ascend.">
+<meta name="keywords" content="Trading Sim, Stock Simulator, Trading Game, Stock Market">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:white;font-family:Arial;transition:.4s}
+header{background:#101a2b;padding:18px 4%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:26px;font-weight:bold;color:#00e6a0}
+nav{display:flex;gap:13px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px}
+nav a:hover{color:#00e6a0}
+button{background:#00e6a0;color:#06130e;border:0;padding:12px 17px;border-radius:6px;font-weight:bold;cursor:pointer}
+button:hover{opacity:.8}
+button:disabled{background:#555;color:#aaa;cursor:not-allowed}
+input{background:#101e30;color:white;border:1px solid #35465d;padding:12px;border-radius:6px;width:100%;margin:7px 0}
+section{padding:45px 5%}
+.hero{text-align:center;padding:85px 15px;background:linear-gradient(130deg,#101a2b,#07513e)}
+.hero h1{font-size:44px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:17px;max-width:1300px;margin:auto}
+.card,.panel{background:#142136;border:1px solid #30445c;padding:20px;border-radius:10px}
+.card{text-align:center}
+.card h3{color:#00e6a0}
+.price{font-size:30px;font-weight:bold}
+.green{color:#00e6a0}
+.red{color:#ff5964}
+.yellow{color:#ffd166}
+.muted{color:#aab8ca;font-size:13px}
+.full{width:100%;margin-top:12px}
+.title{text-align:center;margin-bottom:30px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat{background:#142136;padding:16px;border-radius:8px;min-width:0}
+.stat strong{font-size:21px}
+.market-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(220px,1fr);gap:15px}
+.chart-panel{min-width:0}
+.chart-panel svg{width:100%;height:auto}
+.watch-row{display:flex;justify-content:space-between;padding:12px 5px;border-bottom:1px solid #35465d;cursor:pointer;gap:10px}
+.watch-row:hover{background:#20334b}
+.trade-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.buy{background:#087f55;color:white}
+.sell{background:#c0444c;color:white}
+table{width:100%;border-collapse:collapse}
+td,th{padding:12px;text-align:left;border-bottom:1px solid #35465d}
+footer{background:#101a2b;text-align:center;padding:35px}
+.hidden{display:none!important}
+.bar{height:14px;background:#35465d;border-radius:10px;overflow:hidden}
+.bar span{display:block;height:100%;background:#00e6a0;width:0;transition:width .3s}
+.movement{text-align:center;padding:15px;background:#101e30;border-radius:8px;margin:12px 0;font-weight:bold}
+.quest{background:#101e30;padding:15px;border-radius:9px;margin:10px 0}
+.history-item{padding:8px;border-bottom:1px solid #35465d}
+.theme-selected{border:2px solid #00e6a0}
+ul{line-height:2}
+@media(max-width:800px){
+.market-layout{grid-template-columns:1fr}
+.stat-grid{grid-template-columns:1fr 1fr}
+.hero h1{font-size:30px}
+.trade-controls{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+*,*::before,*::after{animation:none!important;transition:none!important}
+}
+body[data-theme="white"]{background:#f1f3f8;color:#172033}
+body[data-theme="white"] .card,
+body[data-theme="white"] .panel,
+body[data-theme="white"] .stat{background:white;color:#172033;border-color:#cbd5e1}
+body[data-theme="white"] .muted{color:#64748b}
+body[data-theme="white"] header,
+body[data-theme="white"] footer{background:#dce3ed;color:#172033}
+body[data-theme="white"] nav a{color:#172033}
+body[data-theme="galaxy"]{background:linear-gradient(120deg,#090016,#33005c,#090016,#6500a8);background-size:400% 400%;animation:galaxy 12s ease infinite}
+body[data-theme="bluegalaxy"]{background:linear-gradient(120deg,#020617,#001f60,#003c8f,#020617);background-size:400% 400%;animation:galaxy 12s ease infinite}
+@keyframes galaxy{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+body[data-theme="grass"]{background:linear-gradient(180deg,#72b8e8,#b5e5ff,#287b31,#063d14);background-size:100% 200%;animation:grass 8s ease infinite alternate}
+@keyframes grass{from{background-position:top}to{background-position:bottom}}
+body[data-theme="neon"]{background:#050510;color:#00ffcc}
+body[data-theme="neon"] .card,
+body[data-theme="neon"] .panel,
+body[data-theme="neon"] .stat{background:#101027;border:1px solid #00ffcc;box-shadow:0 0 12px #00ffcc33}
+body[data-theme="neon"] h2,
+body[data-theme="neon"] h3{color:#00ffcc}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">TRADING SIM 📈</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#membership">Membership</a>
+<a href="#simulator">Simulator</a>
+<a href="#rewards">Rewards</a>
+<a href="#quests">Quests</a>
+<a href="#upgrades">Upgrades</a>
+<a href="#ascension">Ascension</a>
+<a href="#courses">Courses</a>
+<a href="#dashboard">Dashboard</a>
+<a href="#settings">Settings</a>
+</nav>
+</header>
+
+<div class="hero" id="home">
+<h1>WELCOME TO TRADING SIM</h1>
+<p>Trade stocks. Earn XP. Complete quests. Become a market legend.</p>
+<p class="green">Start with our 2-day free trial!</p>
+<button onclick="go('membership')">GET STARTED</button>
+<button onclick="go('simulator')">PLAY FREE</button>
+</div>
+
+<section id="membership">
+<div class="title">
+<h2>CHOOSE YOUR MEMBERSHIP</h2>
+<p class="muted">Three ways to start learning.</p>
+</div>
+<div class="grid">
+<div class="card">
+<h3>2-DAY FREE TRIAL</h3>
+<div class="price">FREE</div>
+<p>Educational courses.</p>
+<p>Trading lessons.</p>
+<p>Practice simulator.</p>
+<input id="trialEmail" type="email" placeholder="Your email">
+<button class="full" onclick="startTrial()">START FREE TRIAL</button>
+<p id="trialMsg" class="muted"></p>
+</div>
+<div class="card" style="border:2px solid #00e6a0">
+<h3>PREMIUM MEMBERSHIP</h3>
+<div class="price">$10</div>
+<p>/ month</p>
+<p>Complete educational courses.</p>
+<p>Advanced lessons.</p>
+<p>Premium learning content.</p>
+<input id="paidEmail" type="email" placeholder="Your email">
+<button class="full" onclick="subscribe()">GET PREMIUM</button>
+<p id="paidMsg" class="muted"></p>
+</div>
+<div class="card">
+<h3>FREE SIMULATOR</h3>
+<div class="price">$0</div>
+<p>Practice with virtual money.</p>
+<p>Buy and sell simulated stocks.</p>
+<p>Earn game rewards.</p>
+<button class="full" onclick="go('simulator')">PLAY FREE</button>
+</div>
+</div>
+</section>
+
+<section id="simulator">
+<div class="title">
+<h2>TRADING TERMINAL</h2>
+<p class="muted">Practice trading without risking real money.</p>
+</div>
+<div class="stat-grid">
+<div class="stat"><p class="muted">TRADING CASH</p><strong id="cash">$10,000</strong></div>
+<div class="stat"><p class="muted">PORTFOLIO VALUE</p><strong id="portfolio">$0</strong></div>
+<div class="stat"><p class="muted">ACCOUNT EQUITY</p><strong id="equity">$10,000</strong></div>
+<div class="stat"><p class="muted">MARKET</p><strong class="green">ACTIVE</strong></div>
+</div>
+<div class="market-layout">
+<div>
+<div class="panel chart-panel">
+<p class="muted">SELECTED STOCK</p>
+<h2 id="stockName">Apple · AAPL</h2>
+<h2 id="stockPrice">$185.00</h2>
+<div id="movement" class="movement green">● MARKET LIVE</div>
+<svg viewBox="0 0 800 260" role="img" aria-label="Simulated stock chart">
+<g stroke="#35465d">
+<path d="M0 50H800 M0 100H800 M0 150H800 M0 200H800"/>
+</g>
+<g id="candles"></g>
+</svg>
+<p class="muted">SIMULATED MARKET CHART</p>
+</div>
+<div class="panel" style="margin-top:15px">
+<h3>TRADE TICKET</h3>
+<label>Number of shares</label>
+<input id="quantity" type="number" value="1" min="1" max="10000">
+<p>Order value: <strong id="estimate">$185.00</strong></p>
+<div class="trade-controls">
+<button class="buy" onclick="trade('buy')">BUY</button>
+<button class="sell" onclick="trade('sell')">SELL</button>
+<button onclick="resetAccount()">RESET</button>
+</div>
+<p id="tradeMsg" class="muted"></p>
+</div>
+<div class="panel" style="margin-top:15px">
+<h3>YOUR PORTFOLIO</h3>
+<table>
+<thead><tr><th>Stock</th><th>Shares</th><th>Value</th></tr></thead>
+<tbody id="holdings"></tbody>
+</table>
+</div>
+<div class="panel" style="margin-top:15px">
+<h3>TRADE HISTORY</h3>
+<div id="history">No trades yet.</div>
+</div>
+</div>
+<div class="panel">
+<h3>MARKET WATCHLIST</h3>
+<div id="watchlist"></div>
+<p class="green">● SIMULATED MARKET ACTIVE</p>
+<p class="muted">Prices update automatically.</p>
+</div>
+</div>
+</section>
+
+<section id="rewards">
+<div class="title">
+<h2>🏆 REWARDS CENTER</h2>
+<p>Every $1 of realized profit earns 100 XP and $100 game money.</p>
+</div>
+<div class="grid">
+<div class="card"><h3>GAME MONEY</h3><div id="gameMoney" class="price green">$0</div></div>
+<div class="card"><h3>TRADER LEVEL</h3><div id="level" class="price">1</div></div>
+<div class="card"><h3>EXPERIENCE</h3><div id="xp" class="price">0 XP</div></div>
+<div class="card"><h3>REALIZED PROFIT</h3><div id="profit" class="price green">$0</div></div>
+</div>
+<div class="panel" style="margin-top:20px">
+<h3>LEVEL PROGRESS</h3>
+<div class="bar"><span id="xpBar"></span></div>
+<p id="xpProgress">0 / 1000 XP</p>
+</div>
+</section>
+
+<section id="quests">
+<div class="title">
+<h2>⚔️ QUEST CENTER</h2>
+<p>Complete 24 missions and collect rewards.</p>
+</div>
+<div id="questList" class="grid"></div>
+</section>
+
+<section id="upgrades">
+<div class="title">
+<h2>🛒 UPGRADE STORE</h2>
+<p>Eight upgrades. Five levels each.</p>
+</div>
+<div class="grid" id="upgradeStore"></div>
+</section>
+
+<section id="ascension">
+<div class="title">
+<h2>🌌 ASCENSION CENTER</h2>
+<p>Reset your progress to become stronger.</p>
+</div>
+<div class="grid">
+<div class="card"><h3>ASCENSIONS</h3><div id="ascensionCount" class="price green">0</div></div>
+<div class="card"><h3>PERMANENT MULTIPLIER</h3><div id="ascensionMultiplier" class="price green">1.00x</div></div>
+<div class="card"><h3>LOW MOVEMENT BONUS</h3><div id="ascensionChance" class="price">+0%</div></div>
+</div>
+<div class="panel" style="text-align:center;margin-top:20px">
+<h2>🌟 ASCEND</h2>
+<p>Requirement: Reach Level 10.</p>
+<ul style="text-align:left">
+<li>Reset your trading cash and portfolio.</li>
+<li>Reset XP and trader level.</li>
+<li>Reset quests and upgrades.</li>
+<li>Reset trading statistics.</li>
+<li>Increase rewards by 25% multiplicatively.</li>
+<li>Increase starting cash by 25% multiplicatively.</li>
+<li>Increase low market movement chances by 2 percentage points.</li>
+</ul>
+<button onclick="ascend()" id="ascendButton">ASCEND NOW 🌌</button>
+<p id="ascensionMessage" class="green"></p>
+</div>
+</section>
+
+<section id="courses">
+<div class="title">
+<h2>TRADING ACADEMY</h2>
+<p>Learn how the stock market works.</p>
+</div>
+<div class="grid">
+<div class="card"><h3>Stock Market Basics</h3><p>Learn how stocks work.</p><button onclick="lesson('basics')">OPEN COURSE</button></div>
+<div class="card"><h3>Trading Fundamentals</h3><p>Learn buying and selling.</p><button onclick="lesson('trading')">OPEN COURSE</button></div>
+<div class="card"><h3>Technical Analysis</h3><p>Learn charts and patterns.</p><button onclick="lesson('charts')">OPEN COURSE</button></div>
+<div class="card"><h3>Risk Management</h3><p>Learn to understand risk.</p><button onclick="lesson('risk')">OPEN COURSE</button></div>
+</div>
+<div class="panel hidden" id="lessonPanel" style="margin-top:20px">
+<h2 id="lessonTitle"></h2>
+<p id="lessonText"></p>
+<button onclick="closeLesson()">CLOSE</button>
+</div>
+</section>
+
+<section id="dashboard">
+<div class="title"><h2>STUDENT DASHBOARD</h2></div>
+<div class="panel">
+<h3>MEMBERSHIP</h3>
+<p id="membershipStatus">No membership registered.</p>
+</div>
+<div class="panel" style="margin-top:15px">
+<h3>COURSE PROGRESS</h3>
+<p id="progress">0 lessons completed.</p>
+</div>
+<div class="panel" style="margin-top:15px">
+<h3>GAME ACCOUNT</h3>
+<p id="dashboardMoney">$0 game money</p>
+<p id="dashboardLevel">Level 1</p>
+<p id="dashboardAscension">Ascension 0</p>
+</div>
+</section>
+
+<section id="settings">
+<div class="title">
+<h2>⚙️ CUSTOMIZE TRADING SIM</h2>
+<p>Choose your favorite background.</p>
+</div>
+<div class="grid">
+<div class="card" id="theme-black"><h3>🖤 Black</h3><button onclick="changeTheme('black')">SELECT</button></div>
+<div class="card" id="theme-white"><h3>🤍 White</h3><button onclick="changeTheme('white')">SELECT</button></div>
+<div class="card" id="theme-galaxy"><h3>🌌 Galaxy</h3><button onclick="changeTheme('galaxy')">SELECT</button></div>
+<div class="card" id="theme-bluegalaxy"><h3>💙 Blue Galaxy</h3><button onclick="changeTheme('bluegalaxy')">SELECT</button></div>
+<div class="card" id="theme-grass"><h3>🌱 Animated Grass Field</h3><button onclick="changeTheme('grass')">SELECT</button></div>
+<div class="card" id="theme-neon"><h3>💚 Neon</h3><button onclick="changeTheme('neon')">SELECT</button></div>
+</div>
+<div class="panel" style="margin-top:20px;text-align:center">
+<h3>CURRENT THEME</h3>
+<p id="currentTheme" class="green">Black</p>
+</div>
+</section>
+
+<footer>
+<h2 class="green">TRADING SIM 📈</h2>
+<p>Learn. Practice. Improve.</p>
+<p class="muted">Educational simulator only. No real stock orders or guaranteed profits.</p>
+<p>© 2026 Trading Sim</p>
+</footer>
+
+<script>
+
+// NAVIGATION
+
+function go(id){
+document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+
+// STOCKS
+
+const stocks={
+AAPL:{name:'Apple',price:185},
+TSLA:{name:'Tesla',price:250},
+NVDA:{name:'NVIDIA',price:140},
+MSFT:{name:'Microsoft',price:420},
+AMZN:{name:'Amazon',price:210},
+PIZZA:{name:'Pizza Rocket 🍕',price:25},
+BANANA:{name:'Banana Corporation 🍌',price:12},
+BURGER:{name:'Burger Billionaires 🍔',price:50},
+ALIEN:{name:'Alien Technologies 👽',price:100},
+DOGE:{name:'Dogecoin Dogs 🐶',price:15},
+ROCKET:{name:'Moon Rocket 🚀',price:75}
+};
+
+const initialPrices=Object.fromEntries(
+Object.entries(stocks).map(([k,v])=>[k,v.price])
+);
+
+let cash=10000;
+let portfolio={};
+let purchases={};
+let history=[];
+let selected='AAPL';
+
+let gameMoney=0;
+let xp=0;
+let level=1;
+let totalProfit=0;
+
+let totalTrades=0;
+let totalBuys=0;
+let totalSells=0;
+let totalShares=0;
+
+let uniqueStocks=[];
+let completed=[];
+let questsClaimed=[];
+let ascensions=0;
+
+let marketHistory={};
+
+for(let t in stocks)marketHistory[t]=[];
+
+let upgrades={
+boost:0,
+booster:0,
+scanner:0,
+elite:0,
+turbo:0,
+lucky:0,
+trend:0,
+generator:0
+};
+
+const upgradeData={
+boost:{name:'⚡ Trading Boost',description:'Earn 5% extra XP per level.',base:500},
+booster:{name:'💎 Profit Booster',description:'Earn 10% extra game money per level.',base:1000},
+scanner:{name:'🔎 Market Scanner',description:'Unlock additional market information.',base:1500},
+elite:{name:'👑 Elite Trader',description:'Unlock elite trader status.',base:2500},
+turbo:{name:'🚀 Turbo Engine',description:'Increase market update speed.',base:2000},
+lucky:{name:'🍀 Lucky Trader',description:'Earn 10% extra quest money per level.',base:3000},
+trend:{name:'🧠 Trend Master',description:'Unlock market movement statistics.',base:3500},
+generator:{name:'💰 Cash Generator',description:'Receive extra virtual cash.',base:5000}
+};
+
+const movementTypes=[
+{change:.04,type:'high'},
+{change:.02,type:'high'},
+{change:.007,type:'high'},
+{change:-.007,type:'low'},
+{change:-.02,type:'low'},
+{change:-.04,type:'low'}
+];
+
+function money(n){
+return '$'+Number(n).toLocaleString('en-US',{
+minimumFractionDigits:2,
+maximumFractionDigits:2
+});
+}
+
+function ascensionMultiplier(){
+return Math.pow(1.25,ascensions);
+}
+
+// HIDDEN RANDOM MARKET
+
+function randomMovement(){
+
+// Base 50% low chance.
+// Each Ascension adds 2 percentage points.
+// The chance is capped at 98%.
+
+let lowChance=Math.min(98,50+ascensions*2);
+
+let isLow=Math.random()*100<lowChance;
+
+let available=movementTypes.filter(m=>
+m.type===(isLow?'low':'high')
+);
+
+return available[Math.floor(Math.random()*available.length)];
+}
+
+// EXPERIENCE
+
+function xpNeeded(){
+return level*1000;
+}
+
+function addXP(amount){
+
+xp+=Math.floor(amount);
+
+while(xp>=xpNeeded()){
+xp-=xpNeeded();
+level++;
+alert('LEVEL UP! You reached level '+level+'!');
+}
+
+}
+
+// WATCHLIST
+
+function displayWatchlist(){
+
+let html='';
+
+for(let t in stocks){
+html+=`
+<div class="watch-row" onclick="selectStock('${t}')">
+<span><b>${t}</b><br><small>${stocks[t].name}</small></span>
+<b>${money(stocks[t].price)}</b>
+</div>`;
+}
+
+document.getElementById('watchlist').innerHTML=html;
+}
+
+// SELECT STOCK
+
+function selectStock(t){
+
+selected=t;
+
+document.getElementById('stockName').innerText=
+stocks[t].name+' · '+t;
+
+document.getElementById('stockPrice').innerText=
+money(stocks[t].price);
+
+updateEstimate();
+drawChart();
+}
+
+// CHART
+
+function drawChart(){
+
+let data=marketHistory[selected].slice(-35);
+
+if(data.length<2)data=[stocks[selected].price*.97,stocks[selected].price];
+
+let min=Math.min(...data)*.98;
+let max=Math.max(...data)*1.02;
+let range=max-min||1;
+let html='';
+
+for(let i=1;i<data.length;i++){
+
+let y1=235-(data[i-1]-min)/range*220;
+let y2=235-(data[i]-min)/range*220;
+
+let color=data[i]>=data[i-1]?'#00e6a0':'#ff5964';
+
+html+=`
+<line x1="${10+(i-1)*22}" y1="${y1}"
+x2="${10+i*22}" y2="${y2}"
+stroke="${color}" stroke-width="3"/>
+`;
+
+}
+
+document.getElementById('candles').innerHTML=html;
+}
+
+// MARKET UPDATE
+
+function updateMarket(){
+
+let movement=randomMovement();
+
+document.getElementById('movement').innerText='● MARKET LIVE';
+document.getElementById('movement').style.color='#00e6a0';
+
+for(let t in stocks){
+
+let variation=movement.change*(.7+Math.random()*.6);
+
+stocks[t].price=Math.max(
+.5,
+stocks[t].price*(1+variation)
+);
+
+marketHistory[t].push(stocks[t].price);
+
+if(marketHistory[t].length>100)marketHistory[t].shift();
+
+}
+
+document.getElementById('stockPrice').innerText=
+money(stocks[selected].price);
+
+displayWatchlist();
+drawChart();
+updateAccount();
+}
+
+// ORDER ESTIMATE
+
+function updateEstimate(){
+
+let q=Number(document.getElementById('quantity').value);
+
+document.getElementById('estimate').innerText=
+q>0?money(q*stocks[selected].price):'Invalid';
+}
+
+// TRADING
+
+function trade(action){
+
+let q=Number(document.getElementById('quantity').value);
+let price=stocks[selected].price;
+let total=q*price;
+
+if(!Number.isInteger(q)||q<1||q>10000){
+alert('Enter a valid quantity.');
+return;
+}
+
+if(action==='buy'){
+
+if(total>cash){
+alert('Not enough virtual cash!');
+return;
+}
+
+cash-=total;
+
+portfolio[selected]=(portfolio[selected]||0)+q;
+
+purchases[selected]=purchases[selected]||{shares:0,cost:0};
+
+purchases[selected].shares+=q;
+purchases[selected].cost+=total;
+
+totalBuys++;
+totalTrades++;
+totalShares+=q;
+
+if(!uniqueStocks.includes(selected)){
+uniqueStocks.push(selected);
+}
+
+history.push('Bought '+q+' '+selected+' at '+money(price));
+
+}else{
+
+if((portfolio[selected]||0)<q){
+alert('Not enough shares!');
+return;
+}
+
+let average=purchases[selected].cost/purchases[selected].shares;
+let realized=(price-average)*q;
+
+portfolio[selected]-=q;
+purchases[selected].shares-=q;
+purchases[selected].cost-=average*q;
+
+cash+=total;
+
+totalSells++;
+totalTrades++;
+
+if(realized>0)earnRewards(realized);
+
+if(realized<0){
+history.push('Realized loss: '+money(Math.abs(realized)));
+}
+
+if(purchases[selected].shares===0){
+purchases[selected].cost=0;
+}
+
+history.push('Sold '+q+' '+selected+' at '+money(price));
+
+}
+
+document.getElementById('tradeMsg').innerText='Practice trade completed!';
+
+updateAccount();
+saveGame();
+}
+
+// PROFIT REWARDS
+
+function earnRewards(profit){
+
+if(profit<=0)return;
+
+let multiplier=ascensionMultiplier();
+
+let reward=profit*100*multiplier;
+let earnedXP=profit*100*multiplier;
+
+reward*=1+(upgrades.booster*.10);
+earnedXP*=1+(upgrades.boost*.05);
+
+gameMoney+=Math.floor(reward);
+totalProfit+=profit;
+
+addXP(earnedXP);
+
+updateRewards();
+}
+
+// QUESTS
+
+const questData=[
+['First Trade','Complete one trade.',1,'trades',500],
+['Market Explorer','Buy three different stocks.',3,'stocks',1000],
+['Profit Hunter','Earn $100 realized profit.',100,'profit',2500],
+['Trading Beginner','Complete five trades.',5,'trades',750],
+['Trading Expert','Complete 25 trades.',25,'trades',2500],
+['Stock Collector','Buy five different stocks.',5,'stocks',1500],
+['Big Spender','Buy at least 20 shares.',20,'shares',1000],
+['Profit Machine','Earn $500 realized profit.',500,'profit',5000],
+['Market Master','Complete 50 trades.',50,'trades',5000],
+['Millionaire Simulator','Reach $100,000 equity.',100000,'equity',10000],
+['Buy Buy Buy','Complete 10 buy orders.',10,'buys',1000],
+['Sell Specialist','Complete 10 sell orders.',10,'sells',1000],
+['Pizza Investor','Buy Pizza Rocket.',1,'pizza',750],
+['Banana Investor','Buy Banana Corporation.',1,'banana',750],
+['Alien Investor','Buy Alien Technologies.',1,'alien',750],
+['Diversification King','Own five different stocks.',5,'holdings',2000],
+['High Roller','Complete 100 trades.',100,'trades',10000],
+['Profit Legend','Earn $1,000 realized profit.',1000,'profit',10000],
+['Share Collector','Purchase 100 total shares.',100,'shares',3000],
+['Stock Champion','Buy eight different stocks.',8,'stocks',5000],
+['Level Up','Reach level five.',5,'level',5000],
+['Elite Trader','Reach level ten.',10,'level',15000],
+['Trading Legend','Complete 250 trades.',250,'trades',25000],
+['Ultimate Investor','Earn $10,000 realized profit.',10000,'profit',50000]
+];
+
+function questProgress(q){
+
+let equity=cash;
+
+for(let t in portfolio){
+equity+=portfolio[t]*stocks[t].price;
+}
+
+switch(q[3]){
+case'trades':return totalTrades;
+case'stocks':return uniqueStocks.length;
+case'profit':return totalProfit;
+case'shares':return totalShares;
+case'equity':return equity;
+case'buys':return totalBuys;
+case'sells':return totalSells;
+case'pizza':return uniqueStocks.includes('PIZZA')?1:0;
+case'banana':return uniqueStocks.includes('BANANA')?1:0;
+case'alien':return uniqueStocks.includes('ALIEN')?1:0;
+case'holdings':return Object.values(portfolio).filter(v=>v>0).length;
+case'level':return level;
+default:return 0;
+}
+}
+
+function renderQuests(){
+
+let html='';
+
+questData.forEach((q,i)=>{
+
+let progress=questProgress(q);
+let percent=Math.min(100,progress/q[2]*100);
+let claimed=questsClaimed.includes(i);
+
+html+=`
+<div class="card">
+<h3>🏆 ${i+1}. ${q[0]}</h3>
+<p>${q[1]}</p>
+<div class="bar"><span style="width:${percent}%"></span></div>
+<p class="muted">${Math.min(progress,q[2])} / ${q[2]}</p>
+<p class="green">Reward: $${q[4]} + ${q[4]} XP</p>
+<button onclick="claimQuest(${i})" ${claimed||progress<q[2]?'disabled':''}>
+${claimed?'COMPLETED ✓':'CLAIM REWARD'}
+</button>
+</div>`;
+
+});
+
+document.getElementById('questList').innerHTML=html;
+}
+
+function claimQuest(index){
+
+if(questsClaimed.includes(index))return;
+
+let q=questData[index];
+
+if(questProgress(q)<q[2])return;
+
+questsClaimed.push(index);
+
+let reward=q[4]*ascensionMultiplier()*(1+upgrades.lucky*.10);
+
+gameMoney+=Math.floor(reward);
+addXP(q[4]*ascensionMultiplier());
+
+alert('QUEST COMPLETED! You earned '+money(reward)+' and '+q[4]+' XP!');
+
+updateAccount();
+saveGame();
+}
+
+// UPGRADES
+
+function renderUpgrades(){
+
+let html='';
+
+for(let key in upgradeData){
+
+let u=upgradeData[key];
+let current=upgrades[key];
+let cost=u.base*Math.pow(current+1,2);
+
+html+=`
+<div class="card">
+<h3>${u.name}</h3>
+<p>${u.description}</p>
+<p class="yellow">LEVEL ${current} / 5</p>
+<div class="bar"><span style="width:${current/5*100}%"></span></div>
+<div class="price">${money(cost)}</div>
+<button onclick="buyUpgrade('${key}')" ${current>=5?'disabled':''}>
+${current>=5?'MAX LEVEL':'UPGRADE'}
+</button>
+</div>`;
+
+}
+
+document.getElementById('upgradeStore').innerHTML=html;
+}
+
+function buyUpgrade(name){
+
+let u=upgradeData[name];
+let current=upgrades[name];
+
+if(current>=5)return;
+
+let cost=u.base*Math.pow(current+1,2);
+
+if(gameMoney<cost){
+alert('Not enough game money!');
+return;
+}
+
+gameMoney-=cost;
+upgrades[name]++;
+
+if(name==='generator')cash+=500;
+
+alert(u.name+' upgraded to level '+upgrades[name]+'!');
+
+renderUpgrades();
+updateAccount();
+saveGame();
+}
+
+// ACCOUNT
+
+function updateAccount(){
+
+let value=0;
+
+for(let t in portfolio){
+value+=portfolio[t]*stocks[t].price;
+}
+
+document.getElementById('cash').innerText=money(cash);
+document.getElementById('portfolio').innerText=money(value);
+document.getElementById('equity').innerText=money(cash+value);
+
+let html='';
+
+for(let t in portfolio){
+if(portfolio[t]>0){
+html+=`<tr><td>${t}</td><td>${portfolio[t]}</td><td>${money(portfolio[t]*stocks[t].price)}</td></tr>`;
+}
+}
+
+document.getElementById('holdings').innerHTML=
+html||'<tr><td colspan="3">No holdings.</td></tr>';
+
+document.getElementById('history').innerHTML=
+history.slice(-25).reverse().map(x=>'<div class="history-item">'+x+'</div>').join('')||'No trades yet.';
+
+updateRewards();
+renderQuests();
+updateAscension();
+}
+
+function updateRewards(){
+
+document.getElementById('gameMoney').innerText=money(gameMoney);
+document.getElementById('level').innerText=level;
+document.getElementById('xp').innerText=Math.floor(xp)+' XP';
+document.getElementById('profit').innerText=money(totalProfit);
+
+let needed=xpNeeded();
+
+document.getElementById('xpBar').style.width=
+Math.min(100,xp/needed*100)+'%';
+
+document.getElementById('xpProgress').innerText=
+Math.floor(xp)+' / '+needed+' XP';
+
+document.getElementById('dashboardMoney').innerText=money(gameMoney)+' game money';
+document.getElementById('dashboardLevel').innerText='Level '+level;
+document.getElementById('dashboardAscension').innerText='Ascension '+ascensions;
+}
+
+// RESET
+
+function resetAccount(){
+
+if(!confirm('Reset your simulator progress?'))return;
+
+cash=10000*ascensionMultiplier();
+portfolio={};
+purchases={};
+history=[];
+
+gameMoney=0;
+xp=0;
+level=1;
+totalProfit=0;
+
+totalTrades=0;
+totalBuys=0;
+totalSells=0;
+totalShares=0;
+
+uniqueStocks=[];
+questsClaimed=[];
+
+upgrades={
+boost:0,booster:0,scanner:0,elite:0,
+turbo:0,lucky:0,trend:0,generator:0
+};
+
+updateAccount();
+renderUpgrades();
+saveGame();
+}
+
+// ASCENSION
+
+function ascend(){
+
+if(level<10){
+alert('You need Level 10 to ascend!');
+return;
+}
+
+if(!confirm('Ascend and reset your current progress?'))return;
+
+ascensions++;
+
+cash=10000*ascensionMultiplier();
+
+portfolio={};
+purchases={};
+history=[];
+
+gameMoney=0;
+xp=0;
+level=1;
+totalProfit=0;
+
+totalTrades=0;
+totalBuys=0;
+totalSells=0;
+totalShares=0;
+
+uniqueStocks=[];
+questsClaimed=[];
+
+upgrades={
+boost:0,booster:0,scanner:0,elite:0,
+turbo:0,lucky:0,trend:0,generator:0
+};
+
+for(let t in stocks){
+stocks[t].price=initialPrices[t];
+marketHistory[t]=[];
+}
+
+updateAccount();
+renderUpgrades();
+renderQuests();
+updateAscension();
+saveGame();
+
+alert('ASCENSION COMPLETE! You reached Ascension '+ascensions+'!');
+}
+
+function updateAscension(){
+
+document.getElementById('ascensionCount').innerText=ascensions;
+
+document.getElementById('ascensionMultiplier').innerText=
+ascensionMultiplier().toFixed(2)+'x';
+
+document.getElementById('ascensionChance').innerText=
+'+'+Math.min(ascensions*2,48)+' percentage points';
+
+document.getElementById('ascendButton').disabled=level<10;
+}
+
+// COURSES
+
+const lessons={
+basics:{
+title:'Stock Market Basics',
+text:'A stock represents ownership in a company. Prices change based on supply, demand and company information.'
+},
+trading:{
+title:'Trading Fundamentals',
+text:'Learn about market orders, limit orders, buying and selling, and how trading works.'
+},
+charts:{
+title:'Technical Analysis',
+text:'Learn candlestick charts, trends, support and resistance. Chart patterns cannot guarantee future prices.'
+},
+risk:{
+title:'Risk Management',
+text:'Learn diversification, position sizing and understanding potential losses.'
+}
+};
+
+function lesson(name){
+
+document.getElementById('lessonPanel').classList.remove('hidden');
+document.getElementById('lessonTitle').innerText=lessons[name].title;
+document.getElementById('lessonText').innerText=lessons[name].text;
+
+if(!completed.includes(name))completed.push(name);
+
+document.getElementById('progress').innerText=completed.length+' lessons completed.';
+
+saveGame();
+}
+
+function closeLesson(){
+document.getElementById('lessonPanel').classList.add('hidden');
+}
+
+// MEMBERSHIP DEMO
+
+function startTrial(){
+
+let email=document.getElementById('trialEmail').value.trim();
+
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+alert('Enter a valid email address.');
+return;
+}
+
+document.getElementById('trialMsg').innerText='Demo registration received for '+email;
+document.getElementById('membershipStatus').innerText='Trial registration demo: '+email;
+}
+
+function subscribe(){
+
+let email=document.getElementById('paidEmail').value.trim();
+
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+alert('Enter a valid email address.');
+return;
+}
+
+document.getElementById('paidMsg').innerText=
+'Email received. Connect Stripe Checkout to activate the $10/month subscription.';
+}
+
+// THEMES
+
+const themeNames={
+black:'Black',
+white:'White',
+galaxy:'Galaxy',
+bluegalaxy:'Blue Galaxy',
+grass:'Animated Grass Field',
+neon:'Neon'
+};
+
+function changeTheme(theme){
+
+if(!Object.prototype.hasOwnProperty.call(themeNames,theme))return;
+
+document.body.setAttribute('data-theme',theme);
+localStorage.setItem('tradingSimTheme',theme);
+
+document.getElementById('currentTheme').innerText=themeNames[theme];
+
+for(let t in themeNames){
+document.getElementById('theme-'+t).classList.toggle('theme-selected',t===theme);
+}
+}
+
+function loadTheme(){
+changeTheme(localStorage.getItem('tradingSimTheme')||'black');
+}
+
+// SAVE GAME
+
+function saveGame(){
+
+let data={
+cash,portfolio,purchases,history,
+gameMoney,xp,level,totalProfit,
+totalTrades,totalBuys,totalSells,totalShares,
+uniqueStocks,completed,questsClaimed,
+upgrades,stocks,marketHistory,ascensions
+};
+
+try{
+localStorage.setItem('tradingSimSave',JSON.stringify(data));
+}catch(e){
+console.log('Save error',e);
+}
+}
+
+// LOAD GAME
+
+function loadGame(){
+
+try{
+
+let saved=localStorage.getItem('tradingSimSave');
+
+if(!saved)return;
+
+let d=JSON.parse(saved);
+
+cash=d.cash??10000;
+portfolio=d.portfolio||{};
+purchases=d.purchases||{};
+history=d.history||[];
+
+gameMoney=d.gameMoney||0;
+xp=d.xp||0;
+level=d.level||1;
+totalProfit=d.totalProfit||0;
+
+totalTrades=d.totalTrades||0;
+totalBuys=d.totalBuys||0;
+totalSells=d.totalSells||0;
+totalShares=d.totalShares||0;
+
+uniqueStocks=d.uniqueStocks||[];
+completed=d.completed||[];
+questsClaimed=d.questsClaimed||[];
+ascensions=d.ascensions||0;
+
+upgrades={...upgrades,...(d.upgrades||{})};
+
+if(d.stocks){
+for(let t in stocks){
+if(d.stocks[t])stocks[t].price=d.stocks[t].price;
+}
+}
+
+if(d.marketHistory){
+for(let t in stocks){
+marketHistory[t]=d.marketHistory[t]||[];
+}
+}
+
+}catch(e){
+console.log('Could not load saved game',e);
+}
+}
+
+// MARKET SPEED
+
+let marketTimer;
+
+function marketLoop(){
+
+let speed=Math.max(1750,2500-upgrades.turbo*150);
+
+marketTimer=setTimeout(()=>{
+updateMarket();
+marketLoop();
+},speed);
+}
+
+// INITIALIZE
+
+document.getElementById('quantity').addEventListener('input',updateEstimate);
+
+loadGame();
+loadTheme();
+
+updateAccount();
+renderQuests();
+renderUpgrades();
+updateAscension();
+
+selectStock('AAPL');
+displayWatchlist();
+
+setInterval(saveGame,3000);
+
+marketLoop();
+
+</script>
+</body>
+</html>
